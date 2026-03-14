@@ -1,0 +1,196 @@
+{
+  "metadata": {
+    "meeting_id": "82001234567",
+    "started_at": "2026-03-10T10:00:00.000000Z",
+    "ended_at": "2026-03-10T11:15:00.000000Z"
+  },
+  "segments": [
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 0, "end": 5, "text": "Alright everyone,"},
+        {"start": 5, "end": 10, "text": "let's get started."},
+        {"start": 10, "end": 15, "text": "Today's agenda is the Q2 product roadmap."},
+        {"start": 15, "end": 20, "text": "We need to finalize priorities before the end of the week."}
+      ]
+    },
+    {
+      "speaker": "James Patel",
+      "segments": [
+        {"start": 20, "end": 25, "text": "Thanks Sarah."},
+        {"start": 25, "end": 30, "text": "I've shared the updated roadmap doc in the channel."},
+        {"start": 30, "end": 35, "text": "The three big items we're looking at are"},
+        {"start": 35, "end": 40, "text": "the new onboarding flow, the analytics dashboard,"},
+        {"start": 40, "end": 45, "text": "and the mobile push notification feature."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 45, "end": 50, "text": "Right. Let's go through each one."},
+        {"start": 50, "end": 55, "text": "James, can you give us the status on the onboarding flow first?"}
+      ]
+    },
+    {
+      "speaker": "James Patel",
+      "segments": [
+        {"start": 55, "end": 60, "text": "Sure. The onboarding flow redesign is about sixty percent done."},
+        {"start": 60, "end": 65, "text": "We hit a blocker last week with the identity verification step."},
+        {"start": 65, "end": 70, "text": "The vendor API has a rate limit we didn't account for."},
+        {"start": 70, "end": 75, "text": "I need Priya to look into caching the verification results"},
+        {"start": 75, "end": 80, "text": "so we don't hit the limit during peak hours."}
+      ]
+    },
+    {
+      "speaker": "Priya Nair",
+      "segments": [
+        {"start": 80, "end": 85, "text": "Got it. I can take that on."},
+        {"start": 85, "end": 90, "text": "I'll have a solution ready by Wednesday."},
+        {"start": 90, "end": 95, "text": "I'll also document the caching strategy for future vendor integrations."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 95, "end": 100, "text": "Perfect. Priya, please add that to the sprint board as a task."},
+        {"start": 100, "end": 105, "text": "Now let's talk about the analytics dashboard."},
+        {"start": 105, "end": 110, "text": "Where are we on that?"}
+      ]
+    },
+    {
+      "speaker": "Marcus Webb",
+      "segments": [
+        {"start": 110, "end": 115, "text": "The dashboard is further along."},
+        {"start": 115, "end": 120, "text": "Frontend is mostly done. We have the charts rendering correctly."},
+        {"start": 120, "end": 125, "text": "The main outstanding item is the data pipeline on the backend."},
+        {"start": 125, "end": 130, "text": "We need to aggregate event data from three different sources"},
+        {"start": 130, "end": 135, "text": "and the joins are getting slow for large date ranges."}
+      ]
+    },
+    {
+      "speaker": "James Patel",
+      "segments": [
+        {"start": 135, "end": 140, "text": "Have you considered pre-aggregating the data nightly?"},
+        {"start": 140, "end": 145, "text": "Running a batch job at midnight to build summary tables?"}
+      ]
+    },
+    {
+      "speaker": "Marcus Webb",
+      "segments": [
+        {"start": 145, "end": 150, "text": "Yes, that's the plan actually."},
+        {"start": 150, "end": 155, "text": "I need to set up the Airflow DAG for the nightly aggregation."},
+        {"start": 155, "end": 160, "text": "James, can you review the DAG once I have a draft?"},
+        {"start": 160, "end": 165, "text": "Probably by Thursday."}
+      ]
+    },
+    {
+      "speaker": "James Patel",
+      "segments": [
+        {"start": 165, "end": 170, "text": "Absolutely. Tag me in the pull request."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 170, "end": 175, "text": "Great. So Marcus owns the Airflow DAG by Thursday,"},
+        {"start": 175, "end": 180, "text": "and James reviews it. I'll add that as an action item."},
+        {"start": 180, "end": 185, "text": "Now the mobile push notifications."},
+        {"start": 185, "end": 190, "text": "This one is newer on the roadmap. What's the current thinking?"}
+      ]
+    },
+    {
+      "speaker": "Priya Nair",
+      "segments": [
+        {"start": 190, "end": 195, "text": "I've done some initial research on this."},
+        {"start": 195, "end": 200, "text": "We have two options: Firebase Cloud Messaging or AWS SNS."},
+        {"start": 200, "end": 205, "text": "FCM is simpler to set up and has better iOS support in my experience."},
+        {"start": 205, "end": 210, "text": "AWS SNS gives us more control and fits better with our existing infra."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 210, "end": 215, "text": "What's the cost difference?"}
+      ]
+    },
+    {
+      "speaker": "Priya Nair",
+      "segments": [
+        {"start": 215, "end": 220, "text": "FCM is free up to a million messages per month."},
+        {"start": 220, "end": 225, "text": "SNS is about fifty cents per million after the free tier."},
+        {"start": 225, "end": 230, "text": "Given our current user base we'd likely stay on the free tier for both."}
+      ]
+    },
+    {
+      "speaker": "Marcus Webb",
+      "segments": [
+        {"start": 230, "end": 235, "text": "I vote for FCM. Less ops overhead."},
+        {"start": 235, "end": 240, "text": "We can always migrate to SNS if we need more control later."}
+      ]
+    },
+    {
+      "speaker": "James Patel",
+      "segments": [
+        {"start": 240, "end": 245, "text": "Agreed on FCM. It integrates nicely with our existing mobile SDK too."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 245, "end": 250, "text": "Okay, we'll go with FCM. Decision made."},
+        {"start": 250, "end": 255, "text": "Priya, please put together a technical spec for the push notification feature"},
+        {"start": 255, "end": 260, "text": "and share it with the team by end of next week."}
+      ]
+    },
+    {
+      "speaker": "Priya Nair",
+      "segments": [
+        {"start": 260, "end": 265, "text": "Will do. I'll include the FCM integration steps and the payload schema."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 265, "end": 270, "text": "Before we wrap up, let's do a quick round of blockers."},
+        {"start": 270, "end": 275, "text": "Anyone have anything that needs escalation?"}
+      ]
+    },
+    {
+      "speaker": "Marcus Webb",
+      "segments": [
+        {"start": 275, "end": 280, "text": "I need access to the production read replica for query profiling."},
+        {"start": 280, "end": 285, "text": "I've submitted the access request but it's been pending for three days."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 285, "end": 290, "text": "I'll follow up with the infra team today. That shouldn't take this long."},
+        {"start": 290, "end": 295, "text": "Anything else?"}
+      ]
+    },
+    {
+      "speaker": "James Patel",
+      "segments": [
+        {"start": 295, "end": 300, "text": "Nothing from my side."}
+      ]
+    },
+    {
+      "speaker": "Priya Nair",
+      "segments": [
+        {"start": 300, "end": 305, "text": "All good from me."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 305, "end": 310, "text": "Alright. To summarize the action items:"},
+        {"start": 310, "end": 315, "text": "Priya handles the caching fix for onboarding by Wednesday."},
+        {"start": 315, "end": 320, "text": "Marcus delivers the Airflow DAG by Thursday, James reviews it."},
+        {"start": 320, "end": 325, "text": "Priya writes the push notification tech spec by next Friday."},
+        {"start": 325, "end": 330, "text": "And I'll chase the infra team about Marcus's DB access today."},
+        {"start": 330, "end": 335, "text": "Good work everyone. Talk next Monday."}
+      ]
+    }
+  ]
+}

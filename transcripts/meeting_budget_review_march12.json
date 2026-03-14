@@ -1,0 +1,164 @@
+{
+  "metadata": {
+    "meeting_id": "82009876543",
+    "started_at": "2026-03-12T14:00:00.000000Z",
+    "ended_at": "2026-03-12T15:10:00.000000Z"
+  },
+  "segments": [
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 0, "end": 5, "text": "Good afternoon everyone."},
+        {"start": 5, "end": 10, "text": "Today we're doing the Q1 budget review and planning for Q2 spend."},
+        {"start": 10, "end": 15, "text": "Finance has sent over the actuals. Let me pull up the numbers."}
+      ]
+    },
+    {
+      "speaker": "David Okonkwo",
+      "segments": [
+        {"start": 15, "end": 20, "text": "I've already looked through the report."},
+        {"start": 20, "end": 25, "text": "Overall we came in about eight percent under budget for Q1."},
+        {"start": 25, "end": 30, "text": "The biggest variance was in cloud infrastructure."},
+        {"start": 30, "end": 35, "text": "We budgeted one hundred and twenty thousand but only spent ninety four thousand."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 35, "end": 40, "text": "That's a significant saving. What drove that?"}
+      ]
+    },
+    {
+      "speaker": "Marcus Webb",
+      "segments": [
+        {"start": 40, "end": 45, "text": "The reserved instance purchases we made in December."},
+        {"start": 45, "end": 50, "text": "We moved about sixty percent of our compute to one-year reservations."},
+        {"start": 50, "end": 55, "text": "That cut our EC2 costs by about thirty percent compared to on-demand."}
+      ]
+    },
+    {
+      "speaker": "David Okonkwo",
+      "segments": [
+        {"start": 55, "end": 60, "text": "Good call on that. It really paid off."},
+        {"start": 60, "end": 65, "text": "For Q2 budget, we're requesting an increase in the tooling line."},
+        {"start": 65, "end": 70, "text": "We need to budget for the new observability platform."},
+        {"start": 70, "end": 75, "text": "The estimate is around forty thousand for the year."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 75, "end": 80, "text": "Forty thousand annually for observability. That's not trivial."},
+        {"start": 80, "end": 85, "text": "What are we getting for that compared to what we have now?"}
+      ]
+    },
+    {
+      "speaker": "Marcus Webb",
+      "segments": [
+        {"start": 85, "end": 90, "text": "Right now we're stitching together CloudWatch, a free Grafana tier, and some custom scripts."},
+        {"start": 90, "end": 95, "text": "It's costing us engineering time every time something breaks."},
+        {"start": 95, "end": 100, "text": "The new platform gives us unified logs, metrics, and traces."},
+        {"start": 100, "end": 105, "text": "I estimate it saves us roughly two to three engineer hours per incident."},
+        {"start": 105, "end": 110, "text": "We had about fifteen incidents last quarter so the ROI is there."}
+      ]
+    },
+    {
+      "speaker": "Priya Nair",
+      "segments": [
+        {"start": 110, "end": 115, "text": "I can back that up. The last two incidents I worked on,"},
+        {"start": 115, "end": 120, "text": "I spent more time hunting logs across different tools than actually fixing the problem."}
+      ]
+    },
+    {
+      "speaker": "David Okonkwo",
+      "segments": [
+        {"start": 120, "end": 125, "text": "Agreed. The forty thousand is justified."},
+        {"start": 125, "end": 130, "text": "I'll add it to the Q2 budget proposal. Sarah, do you need to approve that?"}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 130, "end": 135, "text": "Anything over twenty five thousand needs VP sign-off."},
+        {"start": 135, "end": 140, "text": "I'll set up a meeting with Raj to walk him through the ROI case."},
+        {"start": 140, "end": 145, "text": "Marcus, can you put together a one-pager on the cost benefit analysis?"}
+      ]
+    },
+    {
+      "speaker": "Marcus Webb",
+      "segments": [
+        {"start": 145, "end": 150, "text": "Sure. I'll have it ready by end of day tomorrow."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 150, "end": 155, "text": "Perfect. Now let's talk about the hiring budget."},
+        {"start": 155, "end": 160, "text": "We had headcount approved for two engineers in Q2."},
+        {"start": 160, "end": 165, "text": "Recruiting says the market is tight right now. Average time to hire is eleven weeks."}
+      ]
+    },
+    {
+      "speaker": "David Okonkwo",
+      "segments": [
+        {"start": 165, "end": 170, "text": "That means if we start the process now,"},
+        {"start": 170, "end": 175, "text": "we won't see new people until June at the earliest."},
+        {"start": 175, "end": 180, "text": "Should we consider contractors to bridge the gap?"}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 180, "end": 185, "text": "The contractor budget is separate. Let me check what's available."},
+        {"start": 185, "end": 190, "text": "We have about fifty thousand in the contingency line that could go there."},
+        {"start": 190, "end": 195, "text": "A senior contractor runs about one hundred and fifty to two hundred dollars an hour."},
+        {"start": 195, "end": 200, "text": "So fifty thousand buys us roughly two hundred and fifty to three hundred hours."},
+        {"start": 200, "end": 205, "text": "That's about six to eight weeks of part-time support."}
+      ]
+    },
+    {
+      "speaker": "James Patel",
+      "segments": [
+        {"start": 205, "end": 210, "text": "That could work for the onboarding flow work."},
+        {"start": 210, "end": 215, "text": "We need someone who knows the identity verification space well."},
+        {"start": 215, "end": 220, "text": "I actually know a contractor who did this exact type of work at Stripe."},
+        {"start": 220, "end": 225, "text": "I can reach out to them and get a rate."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 225, "end": 230, "text": "Please do. James, can you get back to me with their availability and rate by Friday?"}
+      ]
+    },
+    {
+      "speaker": "James Patel",
+      "segments": [
+        {"start": 230, "end": 235, "text": "Will do."}
+      ]
+    },
+    {
+      "speaker": "David Okonkwo",
+      "segments": [
+        {"start": 235, "end": 240, "text": "One more thing on budget."},
+        {"start": 240, "end": 245, "text": "The SaaS tool audit came back."},
+        {"start": 245, "end": 250, "text": "We have seven tools with overlapping functionality."},
+        {"start": 250, "end": 255, "text": "If we consolidate we could save around eighteen thousand a year."},
+        {"start": 255, "end": 260, "text": "I'll send the full list to everyone after this call."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 260, "end": 265, "text": "Great catch David. Let's schedule a thirty-minute review next week"},
+        {"start": 265, "end": 270, "text": "to decide which tools to cut."},
+        {"start": 270, "end": 275, "text": "Action items from today:"},
+        {"start": 275, "end": 280, "text": "Marcus writes the observability cost-benefit one-pager by tomorrow EOD."},
+        {"start": 280, "end": 285, "text": "James contacts the contractor and reports back by Friday."},
+        {"start": 285, "end": 290, "text": "David sends the SaaS tool list to the team today."},
+        {"start": 290, "end": 295, "text": "And I'll get a meeting with Raj on the calendar for the budget approval."},
+        {"start": 295, "end": 300, "text": "Thanks everyone. Good meeting."}
+      ]
+    }
+  ]
+}

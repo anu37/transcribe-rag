@@ -1,0 +1,161 @@
+{
+  "metadata": {
+    "meeting_id": "82007654321",
+    "started_at": "2026-03-13T09:00:00.000000Z",
+    "ended_at": "2026-03-13T10:00:00.000000Z"
+  },
+  "segments": [
+    {
+      "speaker": "Priya Nair",
+      "segments": [
+        {"start": 0, "end": 5, "text": "Morning everyone. I'm facilitating today's retro."},
+        {"start": 5, "end": 10, "text": "We'll do the standard format: what went well, what didn't, and action items."},
+        {"start": 10, "end": 15, "text": "Let's start with wins. What went well this sprint?"}
+      ]
+    },
+    {
+      "speaker": "Marcus Webb",
+      "segments": [
+        {"start": 15, "end": 20, "text": "The analytics dashboard charts are finally rendering correctly."},
+        {"start": 20, "end": 25, "text": "We had that bug for two sprints and it's now fixed."},
+        {"start": 25, "end": 30, "text": "Turns out it was a timezone offset issue in the data aggregation query."}
+      ]
+    },
+    {
+      "speaker": "James Patel",
+      "segments": [
+        {"start": 30, "end": 35, "text": "Good catch on that Marcus. It was a tricky one."},
+        {"start": 35, "end": 40, "text": "On my end, we shipped the onboarding flow step three and four."},
+        {"start": 40, "end": 45, "text": "User testing feedback was positive. Completion rate went up twelve percent."}
+      ]
+    },
+    {
+      "speaker": "Priya Nair",
+      "segments": [
+        {"start": 45, "end": 50, "text": "That's a great result. Twelve percent is significant."},
+        {"start": 50, "end": 55, "text": "From my side, I finished the caching layer for the identity verification API."},
+        {"start": 55, "end": 60, "text": "We're no longer hitting rate limits during peak hours."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 60, "end": 65, "text": "Really happy with those outcomes."},
+        {"start": 65, "end": 70, "text": "The onboarding improvement is going to have a direct impact on conversion."},
+        {"start": 70, "end": 75, "text": "Okay, what didn't go well?"}
+      ]
+    },
+    {
+      "speaker": "Marcus Webb",
+      "segments": [
+        {"start": 75, "end": 80, "text": "I'll go first. The Airflow DAG setup took way longer than expected."},
+        {"start": 80, "end": 85, "text": "I estimated two days but it ended up being five."},
+        {"start": 85, "end": 90, "text": "The documentation for the version we're on is outdated."},
+        {"start": 90, "end": 95, "text": "I spent a lot of time on Stack Overflow and GitHub issues."}
+      ]
+    },
+    {
+      "speaker": "James Patel",
+      "segments": [
+        {"start": 95, "end": 100, "text": "Same issue happened to me with the mobile SDK last month."},
+        {"start": 100, "end": 105, "text": "We should keep a running doc of gotchas and workarounds for our stack."},
+        {"start": 105, "end": 110, "text": "A team wiki or Notion page would save a lot of time."}
+      ]
+    },
+    {
+      "speaker": "Priya Nair",
+      "segments": [
+        {"start": 110, "end": 115, "text": "I agree. I'll create a Notion page for engineering runbooks this week."},
+        {"start": 115, "end": 120, "text": "Everyone can add their gotchas as they come up."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 120, "end": 125, "text": "Good idea. Let's make that a habit."},
+        {"start": 125, "end": 130, "text": "What else didn't go well?"}
+      ]
+    },
+    {
+      "speaker": "James Patel",
+      "segments": [
+        {"start": 130, "end": 135, "text": "Communication between frontend and backend was a bit off this sprint."},
+        {"start": 135, "end": 140, "text": "Marcus and I had different assumptions about the API response format."},
+        {"start": 140, "end": 145, "text": "We caught it in code review but it caused a half-day of rework."}
+      ]
+    },
+    {
+      "speaker": "Marcus Webb",
+      "segments": [
+        {"start": 145, "end": 150, "text": "Yeah that was on me. I changed the response structure without updating the contract doc."},
+        {"start": 150, "end": 155, "text": "Going forward I'll update the OpenAPI spec before making any breaking changes."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 155, "end": 160, "text": "Let's make that a team norm. API spec changes get reviewed before implementation."},
+        {"start": 160, "end": 165, "text": "Can we add a checklist item to the PR template for that?"}
+      ]
+    },
+    {
+      "speaker": "James Patel",
+      "segments": [
+        {"start": 165, "end": 170, "text": "I can update the PR template. Give me ten minutes after this call."}
+      ]
+    },
+    {
+      "speaker": "Priya Nair",
+      "segments": [
+        {"start": 170, "end": 175, "text": "One more thing from my side."},
+        {"start": 175, "end": 180, "text": "We had two urgent support tickets escalated to engineering this sprint."},
+        {"start": 180, "end": 185, "text": "Both were things that customer success could have handled with better runbooks."},
+        {"start": 185, "end": 190, "text": "Each one took about three hours of engineering time."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 190, "end": 195, "text": "That's a real cost. Six hours of engineering time on support tickets is too much."},
+        {"start": 195, "end": 200, "text": "Priya, when you create the Notion runbooks page,"},
+        {"start": 200, "end": 205, "text": "can you include a section specifically for customer success troubleshooting steps?"}
+      ]
+    },
+    {
+      "speaker": "Priya Nair",
+      "segments": [
+        {"start": 205, "end": 210, "text": "Absolutely. I'll loop in the customer success lead as well so they can contribute."}
+      ]
+    },
+    {
+      "speaker": "Sarah Chen",
+      "segments": [
+        {"start": 210, "end": 215, "text": "Great. Let's close out with the action items for this retro."},
+        {"start": 215, "end": 220, "text": "Priya creates the engineering runbooks Notion page this week"},
+        {"start": 220, "end": 225, "text": "including the customer success troubleshooting section."},
+        {"start": 225, "end": 230, "text": "James updates the PR template to require an API spec review checkbox."},
+        {"start": 230, "end": 235, "text": "Marcus commits to updating the OpenAPI spec before any breaking API changes."},
+        {"start": 235, "end": 240, "text": "And the whole team should aim to add at least one runbook entry per sprint."},
+        {"start": 240, "end": 245, "text": "Any final thoughts before we close?"}
+      ]
+    },
+    {
+      "speaker": "Marcus Webb",
+      "segments": [
+        {"start": 245, "end": 250, "text": "Just want to say the team handled a lot of complexity this sprint. Good work."}
+      ]
+    },
+    {
+      "speaker": "James Patel",
+      "segments": [
+        {"start": 250, "end": 255, "text": "Agreed. Looking forward to a smoother next sprint."}
+      ]
+    },
+    {
+      "speaker": "Priya Nair",
+      "segments": [
+        {"start": 255, "end": 260, "text": "Thanks everyone. See you at standup tomorrow."}
+      ]
+    }
+  ]
+}
