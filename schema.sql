@@ -1,6 +1,12 @@
--- Enable required extensions
+-- Enable required extensions (must be in public schema on Aurora RDS)
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+-- ─────────────────────────────────────────
+-- SCHEMA
+-- ─────────────────────────────────────────
+CREATE SCHEMA IF NOT EXISTS "standup-agent";
+SET search_path TO "standup-agent";
 
 -- ─────────────────────────────────────────
 -- MEETINGS
@@ -9,6 +15,8 @@ CREATE TABLE meetings (
     meeting_id   TEXT PRIMARY KEY,
     started_at   TIMESTAMPTZ NOT NULL,
     ended_at     TIMESTAMPTZ NOT NULL,
+    project_key  TEXT,
+    meeting_type TEXT,
     source_file  TEXT,
     ingested_at  TIMESTAMPTZ DEFAULT NOW()
 );
@@ -77,3 +85,7 @@ CREATE INDEX idx_chunks_turn_order
 -- Index to filter vector search by meeting and/or chunk type
 CREATE INDEX idx_chunks_meeting_type
     ON chunks (meeting_id, chunk_type);
+
+-- Index for filtering meetings by project
+CREATE INDEX idx_meetings_project_key
+    ON meetings (project_key);

@@ -22,6 +22,8 @@ class MeetingMetadata(BaseModel):
     meeting_id: str
     started_at: datetime
     ended_at: datetime
+    project_key: Optional[str] = None
+    meeting_type: Optional[str] = None
 
 
 class MeetingTranscript(BaseModel):

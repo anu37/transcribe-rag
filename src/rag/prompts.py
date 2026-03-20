@@ -50,6 +50,10 @@ ROUTER_TOOL = {
                 "type": ["string", "null"],
                 "description": "Key search terms or topics for vector/FTS search. Rephrase the query to maximize retrieval quality.",
             },
+            "project_key": {
+                "type": ["string", "null"],
+                "description": "Project name to filter meetings by (e.g., 'advisory', 'sus lens', 'IR'). Null if not specified.",
+            },
         },
         "required": ["intent"],
     },

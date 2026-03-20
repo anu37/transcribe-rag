@@ -6,20 +6,79 @@ A Retrieval-Augmented Generation (RAG) system for querying Zoom meeting transcri
 
 ## Setup
 
+### Prerequisites
+
+- AWS Aurora PostgreSQL cluster with pgvector extension installed
+- Python 3.11+
+- Anthropic API key
+- OpenAI API key **or** AWS Bedrock access (for embeddings)
+
+### 1. Configure environment
+
 ```bash
-# 1. Fill in API keys
-cp .env.example .env   # edit ANTHROPIC_API_KEY, OPENAI_API_KEY
+cp .env.example .env
+```
 
-# 2. Start PostgreSQL + pgvector
-docker compose up -d
+Edit `.env` with your values:
 
-# 3. Install dependencies
+```env
+DATABASE_URL=postgresql://<user>:<password>@<aurora-cluster-endpoint>:5432/<dbname>
+ANTHROPIC_API_KEY=sk-ant-...
+
+# Choose one embedding provider:
+OPENAI_API_KEY=sk-...          # takes priority if set
+# or leave blank to use AWS Bedrock Titan V2 (uses your IAM role / AWS CLI profile)
+```
+
+### 2. Enable PostgreSQL extensions
+
+Connect to your Aurora instance as the master user and run:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS vector;    -- pgvector (already installed per your setup)
+CREATE EXTENSION IF NOT EXISTS pg_trgm;   -- for full-text search
+```
+
+> These must be created by a user with `rds_superuser`. They live in the `public` schema by default.
+
+### 3. Run the migration
+
+```bash
+psql "$DATABASE_URL" -f schema.sql
+```
+
+This creates the `standup-agent` schema and all tables/indexes inside it. It is safe to re-run (all statements use `IF NOT EXISTS`).
+
+**Verify:**
+
+```bash
+psql "$DATABASE_URL" -c 'SET search_path TO "standup-agent"; \dt'
+```
+
+Expected output:
+```
+          List of relations
+    Schema     |   Name   | Type
+---------------+----------+-------
+ standup-agent | chunks   | table
+ standup-agent | meetings | table
+```
+
+### 4. Install dependencies
+
+```bash
 pip install -r requirements.txt
+```
 
-# 4. Ingest transcripts
+### 5. Ingest transcripts
+
+```bash
 python cli.py ingest transcripts/
+```
 
-# 5. Query
+### 6. Query
+
+```bash
 python cli.py query "What tasks were assigned in the March 10 call?"
 python cli.py meetings   # list all ingested meetings
 ```
@@ -30,8 +89,9 @@ python cli.py meetings   # list all ingested meetings
 
 | Component | Technology |
 |---|---|
-| Database | PostgreSQL 16 + pgvector |
-| Embeddings | OpenAI `text-embedding-3-small` (1024 dims) |
+| Database | AWS Aurora PostgreSQL + pgvector |
+| Schema | `standup-agent` |
+| Embeddings | OpenAI `text-embedding-3-small` or AWS Bedrock Titan V2 (1024 dims) |
 | LLM | Anthropic `claude-sonnet-4-6` |
 | Vector index | HNSW (cosine distance) |
 | FTS index | PostgreSQL `tsvector` + GIN |
@@ -40,16 +100,16 @@ python cli.py meetings   # list all ingested meetings
 
 ## Database Schema
 
-Two tables: `meetings` and `chunks`.
+All tables live in the `standup-agent` schema. Two tables: `meetings` and `chunks`.
 
 ```sql
-CREATE TABLE meetings (
+CREATE TABLE "standup-agent".meetings (
     meeting_id   TEXT PRIMARY KEY,      -- Zoom meeting ID
     started_at   TIMESTAMPTZ NOT NULL,
     ended_at     TIMESTAMPTZ NOT NULL
 );
 
-CREATE TABLE chunks (
+CREATE TABLE "standup-agent".chunks (
     chunk_id      BIGSERIAL PRIMARY KEY,
     meeting_id    TEXT REFERENCES meetings,
     chunk_type    TEXT,                 -- 'speaker_turn' or 'rolling_window'
@@ -58,7 +118,7 @@ CREATE TABLE chunks (
     start_seconds INTEGER,             -- seconds from meeting start
     end_seconds   INTEGER,
     turn_index    INTEGER,
-    embedding     VECTOR(1024),        -- OpenAI embedding
+    embedding     VECTOR(1024),        -- embedding vector
     fts           TSVECTOR             -- auto-generated, for keyword search
 );
 ```
@@ -137,11 +197,11 @@ Used for: task lookups and topic searches, where context from surrounding turns 
 
 ## Embeddings
 
-Each chunk's text is sent to OpenAI `text-embedding-3-small` and converted to a **1024-dimensional float vector**, then stored in the `embedding VECTOR(1024)` column.
+Each chunk's text is embedded into a **1024-dimensional float vector** and stored in the `embedding VECTOR(1024)` column.
 
 ```
 "Alright everyone, let's get started..."
-            ↓  OpenAI API
+            ↓  Embedding API
 [0.0861, 0.0638, 0.0204, -0.0243, ..., 0.0071]   ← 1024 numbers
 ```
 
@@ -261,28 +321,46 @@ python cli.py query "What did Sarah say in the first 5 minutes?"
 
 # Summary
 python cli.py query "Summarize the March 10 meeting"
-```
-docker exec rag-transcript-postgres-1 psql -U rag_user -d rag_transcripts -c "SELECT chunk_id, meeting_id, chunk_type, speaker, start_seconds, end_seconds, turn_index, LEFT(text, 150) AS text_preview FROM chunks WHERE chunk_type='rolling_window' ORDER BY chunk_id LIMIT 2;" 2>&1
 
--- How many chunks per meeting?
-SELECT meeting_id, chunk_type, COUNT(*) FROM chunks GROUP BY meeting_id, chunk_type;
+# List all meetings
+python cli.py meetings
+```
+
+---
+
+## Inspecting the Database
+
+Connect to Aurora via psql:
+
+```bash
+psql "$DATABASE_URL"
+```
+
+Then run:
+
+```sql
+-- Set schema for the session
+SET search_path TO "standup-agent";
+
+-- List tables and indexes
+\dt
+\di
+
+-- View all meetings
+SELECT meeting_id, started_at, ended_at,
+       EXTRACT(EPOCH FROM (ended_at - started_at))/60 AS duration_mins
+FROM meetings;
+
+-- Chunk counts per meeting and type
+SELECT meeting_id, chunk_type, COUNT(*)
+FROM chunks
+GROUP BY meeting_id, chunk_type;
 
 -- Browse chunks with readable timestamps
 SELECT chunk_id, chunk_type, speaker,
        TO_CHAR(make_interval(secs => start_seconds), 'HH24:MI:SS') AS start,
        LEFT(text, 100) AS preview
-FROM chunks ORDER BY chunk_id;
-
--- View meeting metadata
-SELECT meeting_id, started_at, ended_at,
-       EXTRACT(EPOCH FROM (ended_at - started_at))/60 AS duration_mins
-FROM meetings;
-
-# Connect to the DB
-docker exec -it rag-transcript-postgres-1 psql -U rag_user -d rag_transcripts
-
-# Then run SQL:
-\dt                          -- list tables
-SELECT * FROM meetings;      -- all meetings
-SELECT chunk_id, chunk_type, speaker, start_seconds, end_seconds, LEFT(text,80) FROM chunks LIMIT 10;
-SELECT COUNT(*) FROM chunks GROUP BY chunk_type;
+FROM chunks
+ORDER BY chunk_id
+LIMIT 20;
+```

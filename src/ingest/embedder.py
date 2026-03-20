@@ -28,13 +28,15 @@ def upsert_meeting(conn: psycopg.Connection, transcript: MeetingTranscript) -> N
     meta = transcript.metadata
     conn.execute(
         """
-        INSERT INTO meetings (meeting_id, started_at, ended_at)
-        VALUES (%s, %s, %s)
+        INSERT INTO meetings (meeting_id, started_at, ended_at, project_key, meeting_type)
+        VALUES (%s, %s, %s, %s, %s)
         ON CONFLICT (meeting_id) DO UPDATE
-            SET started_at = EXCLUDED.started_at,
-                ended_at   = EXCLUDED.ended_at
+            SET started_at   = EXCLUDED.started_at,
+                ended_at     = EXCLUDED.ended_at,
+                project_key  = EXCLUDED.project_key,
+                meeting_type = EXCLUDED.meeting_type
         """,
-        (meta.meeting_id, meta.started_at, meta.ended_at),
+        (meta.meeting_id, meta.started_at, meta.ended_at, meta.project_key, meta.meeting_type),
     )
 
 
@@ -81,4 +83,5 @@ def upsert_chunks(conn: psycopg.Connection, chunk_embeddings: list[tuple[Chunk, 
 def get_connection() -> psycopg.Connection:
     conn = psycopg.connect(settings.database_url)
     register_vector(conn)
+    conn.execute('SET search_path TO "standup-agent"')
     return conn

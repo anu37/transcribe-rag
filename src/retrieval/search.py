@@ -230,6 +230,18 @@ def resolve_meeting_by_date(conn: psycopg.Connection, target_date: date) -> list
 def list_all_meetings(conn: psycopg.Connection) -> list[dict]:
     """Return all meetings with basic info for display."""
     rows = conn.execute(
-        "SELECT meeting_id, started_at, ended_at FROM meetings ORDER BY started_at"
+        "SELECT meeting_id, started_at, ended_at, project_key, meeting_type FROM meetings ORDER BY started_at"
     ).fetchall()
-    return [{"meeting_id": r[0], "started_at": r[1], "ended_at": r[2]} for r in rows]
+    return [
+        {"meeting_id": r[0], "started_at": r[1], "ended_at": r[2], "project_key": r[3], "meeting_type": r[4]}
+        for r in rows
+    ]
+
+
+def resolve_meetings_by_project(conn: psycopg.Connection, project_key: str) -> list[str]:
+    """Return meeting IDs belonging to the given project_key (case-insensitive)."""
+    rows = conn.execute(
+        "SELECT meeting_id FROM meetings WHERE project_key ILIKE %s ORDER BY started_at",
+        (project_key,),
+    ).fetchall()
+    return [row[0] for row in rows]

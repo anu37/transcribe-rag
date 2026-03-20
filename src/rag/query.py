@@ -24,6 +24,7 @@ from src.retrieval.reranker import mmr_rerank
 from src.retrieval.search import (
     list_all_meetings,
     resolve_meeting_by_date,
+    resolve_meetings_by_project,
     search_full_meeting,
     search_hybrid,
     search_speaker_time,
@@ -81,21 +82,36 @@ class RAGHandler:
     # ─────────────────────────────────────────
 
     def _resolve_meetings(self, conn: psycopg.Connection, params: dict) -> Optional[list[str]]:
-        """Resolve a meeting date string to meeting IDs. Returns None if no date filter."""
+        """Resolve meeting IDs from date and/or project_key filters. Returns None if no filter specified."""
         meeting_date_iso = params.get("meeting_date_iso")
-        if not meeting_date_iso:
-            return None
+        project_key = params.get("project_key")
 
-        try:
-            target = date.fromisoformat(meeting_date_iso)
-        except ValueError:
-            logger.warning("Could not parse date: %s", meeting_date_iso)
-            return None
+        date_ids: Optional[list[str]] = None
+        project_ids: Optional[list[str]] = None
 
-        meeting_ids = resolve_meeting_by_date(conn, target)
-        if not meeting_ids:
-            logger.info("No meetings found on %s", meeting_date_iso)
-        return meeting_ids
+        if meeting_date_iso:
+            try:
+                target = date.fromisoformat(meeting_date_iso)
+                date_ids = resolve_meeting_by_date(conn, target)
+                if not date_ids:
+                    logger.info("No meetings found on %s", meeting_date_iso)
+            except ValueError:
+                logger.warning("Could not parse date: %s", meeting_date_iso)
+
+        if project_key:
+            project_ids = resolve_meetings_by_project(conn, project_key)
+            if not project_ids:
+                logger.info("No meetings found for project_key=%s", project_key)
+
+        # Intersect if both filters are present, otherwise use whichever is set
+        if date_ids is not None and project_ids is not None:
+            combined = [mid for mid in date_ids if mid in project_ids]
+            return combined
+        if date_ids is not None:
+            return date_ids
+        if project_ids is not None:
+            return project_ids
+        return None
 
     # ─────────────────────────────────────────
     # Step 3: Retrieve chunks per intent

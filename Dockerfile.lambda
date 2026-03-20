@@ -1,0 +1,16 @@
+# Lambda container image for transcript ingestion.
+# Build:  docker build -f Dockerfile.lambda -t standup-agent-ingest .
+# Push:   docker tag standup-agent-ingest <account>.dkr.ecr.<region>.amazonaws.com/standup-agent-ingest:latest
+#         docker push <account>.dkr.ecr.<region>.amazonaws.com/standup-agent-ingest:latest
+
+FROM public.ecr.aws/lambda/python:3.12
+
+# Install Python dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY src/ src/
+COPY lambda_ingest.py .
+
+CMD ["lambda_ingest.handler"]

@@ -2,7 +2,9 @@
   "metadata": {
     "meeting_id": "82009876543",
     "started_at": "2026-03-12T14:00:00.000000Z",
-    "ended_at": "2026-03-12T15:10:00.000000Z"
+    "ended_at": "2026-03-12T15:10:00.000000Z",
+    "project_key": "sus lens",
+    "meeting_type": "quarterly planning call"
   },
   "segments": [
     {
