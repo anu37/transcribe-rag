@@ -1,6 +1,11 @@
-# AWS Lambda — S3-Triggered Transcript Ingestion
+# AWS Lambda — Ingest + Query
 
-This document covers deploying the ingestion pipeline to AWS Lambda so that dropping a JSON transcript into S3 automatically ingests it into Aurora PostgreSQL.
+This document covers two Lambda functions:
+
+| Function | File | Trigger | Purpose |
+|---|---|---|---|
+| `standup-agent-ingest` | `lambda_ingest.py` | S3 `ObjectCreated` | Ingest a transcript JSON into Aurora |
+| `standup-agent-query` | `lambda_query.py` | API Gateway / Function URL | Query the vector DB and return a Claude-generated answer |
 
 The local CLI (`python cli.py ingest` / `python cli.py query`) is **unchanged** and continues to work independently.
 
@@ -9,22 +14,35 @@ The local CLI (`python cli.py ingest` / `python cli.py query`) is **unchanged** 
 ## Architecture
 
 ```
-S3 Bucket
-└── standup-agent/transcripts/*.json
-        │
-        │  ObjectCreated event notification
-        ▼
-AWS Lambda (lambda_ingest.handler)
-        │
-        │  1. Download JSON from S3 → /tmp
-        │  2. Parse → Chunk → Embed
-        │  3. Upsert to Aurora PostgreSQL
-        ▼
-Aurora PostgreSQL
-└── standup-agent schema (meetings + chunks tables)
+┌─────────────────────────────────────────────────────┐
+│  INGEST                                             │
+│                                                     │
+│  S3 Bucket                                          │
+│  └── standup-agent/transcripts/*.json               │
+│          │  ObjectCreated event                     │
+│          ▼                                          │
+│  Lambda (lambda_ingest.handler)                     │
+│          │  Download → Parse → Chunk → Embed        │
+│          ▼                                          │
+│  Aurora PostgreSQL (standup-agent schema)           │
+└─────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────┐
+│  QUERY                                              │
+│                                                     │
+│  Client (HTTP POST)                                 │
+│          │  { "question": "..." }                   │
+│          ▼                                          │
+│  API Gateway / Function URL                         │
+│          ▼                                          │
+│  Lambda (lambda_query.handler)                      │
+│          │  Route → Retrieve → Rerank → Claude      │
+│          ▼                                          │
+│  { "answer": "...", "intent": "..." }               │
+└─────────────────────────────────────────────────────┘
 ```
 
-**Key constraint:** Lambda must be deployed in the **same VPC** as your Aurora cluster, since Aurora is not publicly accessible.
+**Key constraint:** Both Lambdas must be in the **same VPC** as your Aurora cluster, since Aurora is not publicly accessible.
 
 ---
 
@@ -261,7 +279,7 @@ INFO Ingestion complete: standup-agent/transcripts/meeting_sprint_retro_march13.
 
 ---
 
-## Updating the Lambda (re-deploy)
+## Updating the Ingest Lambda (re-deploy)
 
 ```bash
 # Rebuild and push
@@ -279,12 +297,108 @@ aws lambda update-function-code \
 
 ---
 
+## Query Lambda — `lambda_query.py`
+
+The query Lambda exposes the full RAG pipeline (route → vector search → rerank → Claude) over HTTP.
+
+### Request / Response
+
+**POST** to the Function URL or API Gateway endpoint:
+
+```json
+{
+    "question": "What tasks were assigned in the March 10 call?",
+    "verbose": false
+}
+```
+
+Response:
+
+```json
+{
+    "question": "What tasks were assigned in the March 10 call?",
+    "answer": "The following tasks were assigned...",
+    "intent": "task_lookup"
+}
+```
+
+`intent` will be one of: `speaker_time`, `task_lookup`, `topic_search`, `summary`.
+
+### Deploy the Query Lambda
+
+The query Lambda uses the **same Docker image** — only the handler entry point differs.
+
+```bash
+# Create the function (same image, different CMD)
+aws lambda create-function \
+  --function-name standup-agent-query \
+  --package-type Image \
+  --code ImageUri=<account_id>.dkr.ecr.us-east-1.amazonaws.com/standup-agent-ingest:latest \
+  --role arn:aws:iam::<account_id>:role/standup-agent-lambda-role \
+  --timeout 60 \
+  --memory-size 1024 \
+  --vpc-config SubnetIds=<subnet-id-1>,<subnet-id-2>,SecurityGroupIds=<lambda-sg-id> \
+  --environment "Variables={
+    DATABASE_URL=postgresql://<user>:<password>@<aurora-endpoint>:5432/<dbname>,
+    ANTHROPIC_API_KEY=sk-ant-...,
+    OPENAI_API_KEY=sk-...
+  }" \
+  --image-config Command=["lambda_query.handler"]
+```
+
+### Enable a Function URL (simplest way to call it over HTTP)
+
+```bash
+aws lambda create-function-url-config \
+  --function-name standup-agent-query \
+  --auth-type AWS_IAM
+
+# Allow your IAM user/role to invoke it
+aws lambda add-permission \
+  --function-name standup-agent-query \
+  --statement-id allow-invoke \
+  --action lambda:InvokeFunctionUrl \
+  --principal arn:aws:iam::<account_id>:root \
+  --function-url-auth-type AWS_IAM
+```
+
+The Function URL is returned in the `create-function-url-config` output. Call it with:
+
+```bash
+curl -X POST https://<function-url-id>.lambda-url.us-east-1.on.aws/ \
+  -H "Content-Type: application/json" \
+  --aws-sigv4 "aws:amz:us-east-1:lambda" \
+  --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+  -d '{"question": "What tasks were assigned in the March 10 call?"}'
+```
+
+Or invoke directly via CLI (no HTTP needed):
+
+```bash
+aws lambda invoke \
+  --function-name standup-agent-query \
+  --payload '{"question": "Summarize the sprint retro"}' \
+  --cli-binary-format raw-in-base64-out \
+  response.json && cat response.json
+```
+
+### Configuration notes
+
+| Setting | Recommended value | Reason |
+|---|---|---|
+| Timeout | 60s | Claude + embedding calls; 30s is usually sufficient |
+| Memory | 1024 MB | Embedding arrays + Claude response buffering |
+
+---
+
 ## Environment Variables Reference
+
+Both Lambdas use the same variables:
 
 | Variable | Required | Description |
 |---|---|---|
 | `DATABASE_URL` | Yes | Aurora PostgreSQL connection string |
-| `ANTHROPIC_API_KEY` | Yes | Anthropic key (loaded by config even though ingestion doesn't call Claude) |
+| `ANTHROPIC_API_KEY` | Yes | Required by both ingest (config) and query (Claude calls) |
 | `OPENAI_API_KEY` | No | Set to use OpenAI embeddings; omit to fall back to Bedrock |
 | `AWS_REGION` | No | Defaults to `us-east-1`; set if your Bedrock/Aurora region differs |
 | `BEDROCK_EMBEDDING_MODEL` | No | Defaults to `amazon.titan-embed-text-v2:0` |
@@ -295,8 +409,8 @@ aws lambda update-function-code \
 
 | | Local CLI | Lambda |
 |---|---|---|
-| Ingest | `python cli.py ingest transcripts/` | Upload file to `s3://BUCKET/standup-agent/transcripts/` |
-| Query | `python cli.py query "..."` | Not applicable — Lambda is ingest-only |
-| Trigger | Manual | Automatic on S3 upload |
+| Ingest | `python cli.py ingest transcripts/` | Upload JSON to `s3://BUCKET/standup-agent/transcripts/` |
+| Query | `python cli.py query "..."` | HTTP POST `{"question": "..."}` to Function URL |
+| Trigger | Manual | Ingest: automatic on S3 upload · Query: on demand via HTTP |
 | Auth | `.env` file | Lambda environment variables + IAM role |
 | DB connection | Direct (any network) | Via VPC private subnet |
